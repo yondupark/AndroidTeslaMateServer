@@ -31,7 +31,7 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
@@ -154,9 +154,8 @@ private fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> 
             color = AccentBlue,
             modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
         )
-        Card(
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkCard)
+        com.easymate.ui.component.GlassCard(
+            shape = RoundedCornerShape(14.dp)
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 content()

@@ -52,7 +52,7 @@ fun HistoryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         // Header
         Text(
@@ -66,7 +66,7 @@ fun HistoryScreen(
         // Tab bar
         TabRow(
             selectedTabIndex = selectedTab,
-            containerColor = DarkSurface,
+            containerColor = GlassSurfaceDarker,
             contentColor = AccentBlue,
             modifier = Modifier.padding(horizontal = 16.dp),
             indicator = {},
@@ -151,10 +151,9 @@ private fun ChargeHistoryList(charges: List<ChargeHistoryItem>) {
 
 @Composable
 private fun DriveCard(drive: DriveHistoryItem) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkCard)
+        shape = RoundedCornerShape(14.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Date
@@ -204,10 +203,9 @@ private fun DriveCard(drive: DriveHistoryItem) {
 
 @Composable
 private fun ChargeCard(charge: ChargeHistoryItem) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkCard)
+        shape = RoundedCornerShape(14.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(

@@ -50,7 +50,7 @@ fun DashboardScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(Color.Transparent)
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
         // ── 1. Top Header ──
@@ -231,19 +231,13 @@ private fun PremiumBatteryCard(
         else -> TeslaRed
     }
 
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurfaceElevated)
+        shape = RoundedCornerShape(24.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(DarkSurfaceElevated, DarkCard)
-                    )
-                )
                 .padding(24.dp)
         ) {
             Row(
@@ -298,7 +292,7 @@ private fun PremiumBatteryCard(
                     .fillMaxWidth()
                     .height(14.dp)
                     .clip(RoundedCornerShape(7.dp))
-                    .background(DarkBackground.copy(alpha = 0.5f))
+                    .background(Color.White.copy(alpha = 0.1f))
             ) {
                 Box(
                     modifier = Modifier
@@ -327,10 +321,8 @@ private fun PremiumStatCard(
     unit: String,
     color: Color
 ) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkCard),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -360,10 +352,8 @@ private fun PremiumStatCard(
 
 @Composable
 private fun FirmwareCard(current: String?, latest: String?) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkCard),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

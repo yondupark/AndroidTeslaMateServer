@@ -34,8 +34,6 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.easymate.data.VehicleRepository
 import com.easymate.ui.viewmodel.DetailsViewModel
-import com.easymate.data.model.DriveHistoryItem
-import com.easymate.data.model.ChargeHistoryItem
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
@@ -46,10 +44,12 @@ fun DetailsScreen(
     drives: List<DriveHistoryItem>,
     charges: List<ChargeHistoryItem>
 ) {
+    val listScrollState = rememberScrollState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         AnimatedContent(
             targetState = selectedDetailsTab,
@@ -63,7 +63,7 @@ fun DetailsScreen(
             label = "details_transition"
         ) { currentTab ->
             if (currentTab == null) {
-                DetailsListMenu(onTabSelected = onDetailsTabSelected)
+                DetailsListMenu(scrollState = listScrollState, onTabSelected = onDetailsTabSelected)
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(
@@ -92,7 +92,7 @@ fun DetailsScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(DarkBackground)
+                            .background(androidx.compose.ui.graphics.Color.Transparent)
                     ) {
                         val viewModel: DetailsViewModel = viewModel(factory = DetailsViewModel.Factory(repository))
                         when (currentTab) {
@@ -126,16 +126,16 @@ fun DetailsScreen(
 }
 
 @Composable
-fun DetailsListMenu(onTabSelected: (DetailsTab) -> Unit) {
+fun DetailsListMenu(scrollState: androidx.compose.foundation.ScrollState, onTabSelected: (DetailsTab) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "상세 정보",
+            text = "더많은정보",
             style = MaterialTheme.typography.headlineMedium,
             color = TextPrimary,
             fontWeight = FontWeight.Bold,
@@ -150,9 +150,8 @@ fun DetailsListMenu(onTabSelected: (DetailsTab) -> Unit) {
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 4.dp)
             )
-            Card(
+            com.easymate.ui.component.GlassCard(
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
@@ -213,11 +212,10 @@ fun StatCard(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     backgroundColor: androidx.compose.ui.graphics.Color
 ) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(
@@ -256,11 +254,10 @@ fun StatCard(
  */
 @Composable
 fun PropertiesCard(properties: List<Pair<String, String>>) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -297,11 +294,10 @@ fun PropertiesCard(properties: List<Pair<String, String>>) {
  */
 @Composable
 fun EmptyStateCard(message: String) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(
@@ -332,11 +328,10 @@ fun EmptyStateCard(message: String) {
  */
 @Composable
 fun ChargeHistoryCard(charge: ChargeHistoryItem) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(
@@ -379,11 +374,10 @@ fun ChargeHistoryCard(charge: ChargeHistoryItem) {
  */
 @Composable
 fun DriveHistoryCard(drive: DriveHistoryItem) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(
@@ -431,11 +425,10 @@ fun TimelineCard(
     time: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
-    Card(
+    com.easymate.ui.component.GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(
@@ -512,9 +505,8 @@ fun BatteryHealthTabContent(viewModel: DetailsViewModel) {
     ) {
         Text("배터리 상태", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
         
-        Card(
+        com.easymate.ui.component.GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -632,9 +624,8 @@ fun ChargingStatsTabContent(viewModel: DetailsViewModel) {
     ) {
         Text("충전 통계", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
 
-        Card(
+        com.easymate.ui.component.GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -682,9 +673,8 @@ fun VampireDrainTabContent(viewModel: DetailsViewModel) {
     ) {
         Text("배터리 소모 (Vampire Drain)", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
         
-        Card(
+        com.easymate.ui.component.GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(
@@ -830,9 +820,8 @@ fun EfficiencyTabContent(viewModel: DetailsViewModel) {
     ) {
         Text("효율 (Efficiency)", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
         
-        Card(
+        com.easymate.ui.component.GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -920,11 +909,10 @@ fun TripTabContent() {
     ) {
         Text("여행 기록 경로 (Trip Routes)", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
         
-        Card(
+        com.easymate.ui.component.GlassCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(300.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
             shape = RoundedCornerShape(12.dp)
         ) {
             GoogleMap(
@@ -961,11 +949,10 @@ fun LocationsTabContent() {
     ) {
         Text("위치 (Locations)", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
         
-        Card(
+        com.easymate.ui.component.GlassCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(300.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
             shape = RoundedCornerShape(12.dp)
         ) {
             GoogleMap(
@@ -1121,11 +1108,10 @@ fun TimelineNode(
         }
         
         // Content Card
-        Card(
+        com.easymate.ui.component.GlassCard(
             modifier = Modifier
                 .weight(1f)
                 .padding(bottom = 16.dp, end = 8.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {

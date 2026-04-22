@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import com.easymate.ui.component.AnimatedGradientBackground
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import com.easymate.data.VehicleRepository
@@ -54,42 +56,44 @@ class MainActivity : ComponentActivity() {
                 var isLoggedIn by remember { mutableStateOf(tokenManager.getAccessToken() != null) }
                 var isServiceRunning by remember { mutableStateOf(false) }
 
-                if (!isLoggedIn) {
-                    LoginScreen(
-                        tokenManager = tokenManager,
-                        teslaApi = teslaApi,
-                        onLoginSuccess = {
-                            isLoggedIn = true
-                            isServiceRunning = true
-                            startMonitoringService()
-                        }
-                    )
-                } else {
-                    if (!isServiceRunning) {
-                        LaunchedEffect(Unit) {
-                            startMonitoringService()
-                            isServiceRunning = true
-                        }
-                    }
-                    MainApp(
-                        repository = repository,
-                        isServiceRunning = isServiceRunning,
-                        onToggleService = {
-                            if (isServiceRunning) {
-                                stopService(Intent(this@MainActivity, PollingService::class.java))
-                                isServiceRunning = false
-                            } else {
+                AnimatedGradientBackground {
+                    if (!isLoggedIn) {
+                        LoginScreen(
+                            tokenManager = tokenManager,
+                            teslaApi = teslaApi,
+                            onLoginSuccess = {
+                                isLoggedIn = true
+                                isServiceRunning = true
+                                startMonitoringService()
+                            }
+                        )
+                    } else {
+                        if (!isServiceRunning) {
+                            LaunchedEffect(Unit) {
                                 startMonitoringService()
                                 isServiceRunning = true
                             }
-                        },
-                        onLogout = {
-                            stopService(Intent(this@MainActivity, PollingService::class.java))
-                            tokenManager.clearTokens()
-                            isLoggedIn = false
-                            isServiceRunning = false
                         }
-                    )
+                        MainApp(
+                            repository = repository,
+                            isServiceRunning = isServiceRunning,
+                            onToggleService = {
+                                if (isServiceRunning) {
+                                    stopService(Intent(this@MainActivity, PollingService::class.java))
+                                    isServiceRunning = false
+                                } else {
+                                    startMonitoringService()
+                                    isServiceRunning = true
+                                }
+                            },
+                            onLogout = {
+                                stopService(Intent(this@MainActivity, PollingService::class.java))
+                                tokenManager.clearTokens()
+                                isLoggedIn = false
+                                isServiceRunning = false
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -187,12 +191,13 @@ fun MainApp(
     }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             NavigationBar(
-                containerColor = DarkSurface,
+                containerColor = GlassSurfaceDarker,
                 contentColor = TextPrimary,
-                tonalElevation = 0.dp
+                tonalElevation = 0.dp,
+                modifier = Modifier.background(GlassSurfaceDarker)
             ) {
                 Screen.bottomNavItems.forEachIndexed { index, screen ->
                     NavigationBarItem(
@@ -298,13 +303,7 @@ fun LoginScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(DarkBackground, DarkSurface, DarkBackground)
-                )
-            )
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
@@ -347,9 +346,8 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(48.dp))
 
             // Token input card
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkCard)
+            com.easymate.ui.component.GlassCard(
+                shape = RoundedCornerShape(24.dp)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     OutlinedTextField(

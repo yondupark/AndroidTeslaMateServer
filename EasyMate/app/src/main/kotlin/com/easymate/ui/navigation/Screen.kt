@@ -10,7 +10,7 @@ sealed class Screen(
     val icon: ImageVector
 ) {
     data object Dashboard : Screen("dashboard", "대시보드", Icons.Default.Home)
-    data object Details : Screen("details", "상세보기", Icons.Default.Info)
+    data object Details : Screen("details", "더많은정보", Icons.Default.Info)
     data object Settings : Screen("settings", "설정", Icons.Default.Settings)
 
     companion object {
