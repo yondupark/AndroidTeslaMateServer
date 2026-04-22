@@ -1,0 +1,41 @@
+# TeslaMate Android Porting Project
+
+# Reference Source (Original TeslaMate)
+teslamate/
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+
+# Android Studio / IntelliJ
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/gradle.xml
+.idea/assetWizardSettings.xml
+.idea/dictionaries
+.idea/libraries
+.idea/caches
+
+# Gradle build output
+**/build_output.txt
+**/output_build.txt
+**/output_build2.txt
+**/compile_ercd
+
+# Scratch Scripts
+**/replace_details.js
+**/update_main.py
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Gemini / Antigravity artifacts
+.gemini/
+.antigravity/
+**/brain/
+**/logs/
