@@ -133,7 +133,7 @@ fun SettingsScreen(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "v$appVersion • TeslaMate for Android",
+                text = "v$appVersion • EasyMate",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted
             )

@@ -19,6 +19,7 @@ object TeslaApiClient {
     private const val BASE_URL = "https://owner-api.teslamotors.com/"
 
     private var retrofit: Retrofit? = null
+    private var authRetrofit: Retrofit? = null
 
     fun getApiService(context: Context): TeslaApi {
         if (retrofit == null) {
@@ -71,6 +72,23 @@ object TeslaApiClient {
                 .build()
         }
         return retrofit!!.create(TeslaApi::class.java)
+    }
+
+    fun getAuthService(): TeslaAuthApi {
+        if (authRetrofit == null) {
+            val client = OkHttpClient.Builder()
+                .addInterceptor(ApiLoggingInterceptor())
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .build()
+
+            authRetrofit = Retrofit.Builder()
+                .baseUrl("https://auth.tesla.com/")
+                .client(client)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+        }
+        return authRetrofit!!.create(TeslaAuthApi::class.java)
     }
 
     private fun responseCount(response: Response): Int {

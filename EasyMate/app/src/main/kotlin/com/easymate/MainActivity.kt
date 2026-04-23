@@ -36,6 +36,10 @@ import com.easymate.ui.screen.*
 import com.easymate.ui.theme.*
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.easymate.ui.viewmodel.LoginViewModel
+import com.easymate.ui.viewmodel.LoginUiState
+import com.easymate.ui.component.TeslaLoginWebView
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -58,10 +62,11 @@ class MainActivity : ComponentActivity() {
 
                 AnimatedGradientBackground {
                     if (!isLoggedIn) {
+                        val loginViewModel: LoginViewModel = viewModel()
                         LoginScreen(
-                            tokenManager = tokenManager,
-                            teslaApi = teslaApi,
-                            onLoginSuccess = {
+                            viewModel = loginViewModel,
+                            onLoginSuccess = { accessToken, refreshToken ->
+                                tokenManager.saveTokens(accessToken, refreshToken)
                                 isLoggedIn = true
                                 isServiceRunning = true
                                 startMonitoringService()
@@ -287,174 +292,302 @@ fun MainApp(
     }
 }
 
-// ── Premium Login Screen ──
+// ── Premium Login Screen (OAuth + Manual Token) ──
 
 @Composable
 fun LoginScreen(
-    tokenManager: TokenManager,
-    teslaApi: com.easymate.data.remote.api.TeslaApi,
-    onLoginSuccess: () -> Unit
+    viewModel: LoginViewModel,
+    onLoginSuccess: (String, String) -> Unit
 ) {
-    var accessToken by remember { mutableStateOf("") }
-    var refreshToken by remember { mutableStateOf("") }
-    var showError by remember { mutableStateOf(false) }
-    var isLoading by remember { mutableStateOf(false) }
-    val coroutineScope = rememberCoroutineScope()
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
 
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Logo area
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = AccentBlue.copy(alpha = 0.1f),
-                modifier = Modifier.size(80.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Default.Favorite,
-                        contentDescription = "EasyMate",
-                        tint = AccentBlue,
-                        modifier = Modifier.size(44.dp)
+        when (val state = uiState) {
+            is LoginUiState.Initial, is LoginUiState.Error -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Logo area
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = AccentBlue.copy(alpha = 0.1f),
+                        modifier = Modifier.size(80.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Favorite,
+                                contentDescription = "EasyMate",
+                                tint = AccentBlue,
+                                modifier = Modifier.size(44.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Text(
+                        text = "EasyMate",
+                        style = MaterialTheme.typography.displayMedium,
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "EasyMate for Android",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = TextSecondary
+                    )
+
+                    Spacer(modifier = Modifier.height(48.dp))
+
+                    if (state is LoginUiState.Error) {
+                        Text(
+                            text = "로그인 오류: ${state.message}",
+                            color = TeslaRed,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 16.dp)
+                        )
+                    }
+
+                    // Primary: OAuth Login
+                    Button(
+                        onClick = { viewModel.startLogin() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AccentBlue
+                        )
+                    ) {
+                        Icon(Icons.Default.Lock, contentDescription = null)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            "Tesla 계정으로 연결하기",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Secondary: Manual Token Entry
+                    OutlinedButton(
+                        onClick = { viewModel.showManualEntry() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = TextSecondary
+                        ),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+                    ) {
+                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "토큰 직접 입력",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Text(
+                        text = "안전한 테슬라 공식 인증 페이지를 사용합니다",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "EasyMate",
-                style = MaterialTheme.typography.displayMedium,
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "TeslaMate for Android",
-                style = MaterialTheme.typography.bodyLarge,
-                color = TextSecondary
-            )
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            // Token input card
-            com.easymate.ui.component.GlassCard(
-                shape = RoundedCornerShape(24.dp)
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    OutlinedTextField(
-                        value = accessToken,
-                        onValueChange = {
-                            accessToken = it
-                            showError = false
-                        },
-                        label = { Text("Access Token") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentBlue,
-                            unfocusedBorderColor = DarkCardBorder,
-                            cursorColor = AccentBlue,
-                            focusedLabelColor = AccentBlue,
-                            unfocusedLabelColor = TextSecondary
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    OutlinedTextField(
-                        value = refreshToken,
-                        onValueChange = {
-                            refreshToken = it
-                            showError = false
-                        },
-                        label = { Text("Refresh Token") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentBlue,
-                            unfocusedBorderColor = DarkCardBorder,
-                            cursorColor = AccentBlue,
-                            focusedLabelColor = AccentBlue,
-                            unfocusedLabelColor = TextSecondary
-                        )
-                    )
-                }
-            }
-
-            if (showError) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "토큰을 모두 입력해주세요",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TeslaRed
+            is LoginUiState.ManualEntry -> {
+                ManualTokenScreen(
+                    onSubmit = { access, refresh -> viewModel.submitManualTokens(access, refresh) },
+                    onBack = { viewModel.reset() }
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Button(
-                onClick = {
-                    if (accessToken.isNotBlank() && refreshToken.isNotBlank()) {
-                        isLoading = true
-                        coroutineScope.launch {
-                            try {
-                                tokenManager.saveTokens(accessToken, refreshToken)
-                                teslaApi.getVehicles() // Verify token via API call
-                                isLoading = false
-                                onLoginSuccess()
-                            } catch (e: Exception) {
-                                tokenManager.clearTokens()
-                                isLoading = false
-                                showError = true
-                                android.widget.Toast.makeText(context, "유효하지 않은 토큰입니다.", android.widget.Toast.LENGTH_SHORT).show()
-                            }
+            is LoginUiState.WebView -> {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Custom Header for WebView
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(GlassSurfaceDarker)
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = { viewModel.reset() }) {
+                            Icon(Icons.Default.Close, contentDescription = "Close", tint = TextPrimary)
                         }
-                    } else {
-                        showError = true
+                        Text(
+                            "Tesla 로그인",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AccentBlue
-                ),
-                enabled = accessToken.isNotBlank() && refreshToken.isNotBlank() && !isLoading
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        color = androidx.compose.ui.graphics.Color.White,
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text(
-                        "연결하기",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                    
+                    TeslaLoginWebView(
+                        url = state.url,
+                        onRedirect = { redirectUrl ->
+                            viewModel.handleRedirect(redirectUrl)
+                        },
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            is LoginUiState.ExchangingToken -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = AccentBlue)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text("인증 토큰 교환 중...", color = TextPrimary)
+                    }
+                }
+            }
 
+            is LoginUiState.Success -> {
+                LaunchedEffect(Unit) {
+                    onLoginSuccess(state.accessToken, state.refreshToken)
+                }
+            }
+        }
+    }
+}
+
+// ── Manual Token Entry Screen ──
+
+@Composable
+fun ManualTokenScreen(
+    onSubmit: (String, String) -> Unit,
+    onBack: () -> Unit
+) {
+    var accessToken by remember { mutableStateOf("") }
+    var refreshToken by remember { mutableStateOf("") }
+    var showError by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Back button row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+            }
             Text(
-                text = "\"Auth for Tesla\" 앱으로 토큰을 발급받으세요",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextMuted
+                "토큰 직접 입력",
+                style = MaterialTheme.typography.titleLarge,
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
             )
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Token input card
+        com.easymate.ui.component.GlassCard(
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                OutlinedTextField(
+                    value = accessToken,
+                    onValueChange = {
+                        accessToken = it
+                        showError = false
+                    },
+                    label = { Text("Access Token") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AccentBlue,
+                        unfocusedBorderColor = DarkCardBorder,
+                        cursorColor = AccentBlue,
+                        focusedLabelColor = AccentBlue,
+                        unfocusedLabelColor = TextSecondary
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = refreshToken,
+                    onValueChange = {
+                        refreshToken = it
+                        showError = false
+                    },
+                    label = { Text("Refresh Token") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AccentBlue,
+                        unfocusedBorderColor = DarkCardBorder,
+                        cursorColor = AccentBlue,
+                        focusedLabelColor = AccentBlue,
+                        unfocusedLabelColor = TextSecondary
+                    )
+                )
+            }
+        }
+
+        if (showError) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "토큰을 모두 입력해주세요",
+                style = MaterialTheme.typography.bodySmall,
+                color = TeslaRed
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = {
+                if (accessToken.isNotBlank() && refreshToken.isNotBlank()) {
+                    onSubmit(accessToken, refreshToken)
+                } else {
+                    showError = true
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = AccentBlue
+            ),
+            enabled = accessToken.isNotBlank() && refreshToken.isNotBlank()
+        ) {
+            Text(
+                "연결하기",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+            text = "\"Auth for Tesla\" 앱으로 토큰을 발급받으세요",
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted
+        )
     }
 }
